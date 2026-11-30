@@ -910,4 +910,12 @@
       const urlParams = new URLSearchParams(window.location.search);
       const initialPollId = urlParams.get('poll');
 
-      
+      if (initialPollId) {
+        loadPollView(initialPollId);
+      } else {
+        setDefaultDeadline(10);
+      }
+    });
+  </script>
+</body>
+</html>
