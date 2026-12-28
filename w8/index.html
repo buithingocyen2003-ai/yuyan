@@ -3,341 +3,169 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Đua Chạm Siêu Tốc Online ⚡</title>
+    <title>Kéo Co Kẹo Ngọt 💘 | Game 2 Người</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
         body {
             font-family: 'Fredoka', sans-serif;
-            background: linear-gradient(-45deg, #ffd1dc, #e2d1f9, #cdeeff, #fef3c7);
-            background-size: 400% 400%;
-            animation: gradientBG 12s ease infinite;
+            background: linear-gradient(135deg, #ffe3ec 0%, #f3e8ff 50%, #e0f2fe 100%);
             min-height: 100vh;
             margin: 0;
-            overflow-x: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
             touch-action: manipulation;
         }
-        @keyframes gradientBG {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
         .glass {
-            background: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.72);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
-            border: 2px solid rgba(255, 255, 255, 0.85);
-            box-shadow: 0 10px 30px rgba(180, 140, 200, 0.25);
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 14px 36px rgba(168, 130, 195, 0.22);
         }
-        .racer { transition: left 0.12s cubic-bezier(0.34, 1.56, 0.64, 1); }
-        .tap-btn { touch-action: none; transition: transform 0.08s ease; }
-        .tap-btn:active, .pressed { transform: scale(0.93); }
+        .pull-btn {
+            touch-action: none;
+            transition: transform 0.07s ease;
+        }
+        .pull-btn:active, .pressed {
+            transform: scale(0.94);
+        }
+        #marker {
+            transition: left 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
     </style>
 </head>
-<body class="flex flex-col items-center justify-center p-4">
-
-    <!-- Màn hình sảnh -->
-    <div id="lobbyScreen" class="glass rounded-3xl p-6 sm:p-8 w-full max-w-md text-center space-y-5">
-        <div class="text-5xl">⚡🌐</div>
-        <div>
-            <h1 class="text-3xl font-bold text-purple-800">Đua Chạm Online</h1>
-            <p class="text-sm text-purple-700/80 mt-1">Chơi 2–3 máy khác nhau • Đích: <b>25 lần chạm</b></p>
+<body>
+    <div class="glass rounded-3xl p-5 sm:p-7 w-full max-w-2xl space-y-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-bold text-purple-900">💘 Kéo Co Kẹo Ngọt</h1>
+                <p class="text-xs sm:text-sm text-purple-700/80">Kéo trái tim chạm vạch bên mình để thắng!</p>
+            </div>
+            <button onclick="resetGame()" class="px-4 py-2 rounded-2xl bg-white/85 text-purple-800 font-bold text-sm border border-white shadow-sm hover:bg-white">
+                Chơi lại
+            </button>
         </div>
 
-        <input id="nameInput" type="text" maxlength="12" placeholder="Nhập tên của bạn (VD: Yuyan)"
-               class="w-full px-4 py-3 rounded-2xl bg-white/80 border-2 border-white text-purple-900 font-semibold focus:outline-none">
+        <!-- Thanh kéo co -->
+        <div class="space-y-2">
+            <div class="flex justify-between text-xs sm:text-sm font-bold px-1">
+                <span class="text-pink-600">🍓 Người 1 (Phím A)</span>
+                <span id="statusLabel" class="text-purple-800">Nhấn Bắt đầu hoặc bấm kéo!</span>
+                <span class="text-sky-600">🫐 Người 2 (Phím L)</span>
+            </div>
 
-        <div class="grid grid-cols-2 gap-3">
-            <button onclick="createRoom()" class="py-3 rounded-2xl font-bold text-white bg-gradient-to-r from-pink-400 to-purple-500 shadow-lg border-2 border-white hover:scale-[1.02] transition">
-                Tạo phòng
-            </button>
-            <div class="flex gap-1.5">
-                <input id="codeInput" type="text" maxlength="4" placeholder="MÃ"
-                       class="w-20 px-2 rounded-2xl bg-white/80 border-2 border-white text-center font-bold uppercase text-purple-900 focus:outline-none">
-                <button onclick="joinRoom()" class="flex-1 py-3 rounded-2xl font-bold text-white bg-gradient-to-r from-sky-400 to-blue-500 shadow-lg border-2 border-white hover:scale-[1.02] transition">
-                    Vào
-                </button>
+            <div class="relative h-16 rounded-full bg-white/80 border-2 border-white shadow-inner overflow-hidden flex items-center">
+                <!-- Vạch thắng 2 đầu -->
+                <div class="absolute left-0 top-0 bottom-0 w-3 bg-pink-400"></div>
+                <div class="absolute right-0 top-0 bottom-0 w-3 bg-sky-400"></div>
+                <!-- Vạch giữa -->
+                <div class="absolute left-1/2 top-0 bottom-0 w-0.5 border-l-2 border-dashed border-purple-300 -translate-x-1/2"></div>
+                <!-- Dây -->
+                <div class="w-full h-2 bg-gradient-to-r from-pink-300 via-amber-200 to-sky-300 mx-3 rounded-full"></div>
+                <!-- Trái tim -->
+                <div id="marker" class="absolute text-4xl -translate-x-1/2 drop-shadow" style="left: 50%;">
+                    💖
+                </div>
             </div>
         </div>
 
-        <div id="roomBox" class="hidden bg-white/60 rounded-2xl p-4 space-y-3 border border-white">
-            <div class="text-sm text-purple-900">
-                Mã phòng: <span id="roomCodeDisplay" class="text-2xl font-bold tracking-widest text-pink-600"></span>
-            </div>
-            <div id="playerList" class="text-sm text-purple-800 space-y-1"></div>
-            <button id="startHostBtn" onclick="hostStartGame()" class="hidden w-full py-3 rounded-2xl font-bold text-white bg-emerald-500 shadow border-2 border-white">
-                Bắt đầu đua (Tối thiểu 2 máy) 🚀
+        <!-- Nút kéo cho 2 người -->
+        <div class="grid grid-cols-2 gap-4">
+            <button id="btnP1" class="pull-btn h-36 sm:h-44 rounded-3xl bg-gradient-to-b from-pink-400 to-rose-500 border-4 border-white text-white shadow-lg flex flex-col items-center justify-center gap-1">
+                <span class="text-4xl">🍓</span>
+                <span class="text-xl font-bold">KÉO TRÁI</span>
+                <span class="text-xs bg-white/25 px-3 py-0.5 rounded-full">Phím A</span>
             </button>
-            <p id="waitText" class="text-xs text-purple-700">Đang chờ chủ phòng bắt đầu...</p>
-        </div>
 
-        <p id="statusMsg" class="text-xs font-semibold text-purple-800 min-h-[18px]"></p>
-    </div>
-
-    <!-- Màn hình đua -->
-    <div id="gameScreen" class="hidden w-full max-w-3xl flex flex-col gap-4">
-        <div class="glass rounded-3xl p-4 flex justify-between items-center">
-            <span class="font-bold text-purple-900">🏁 Đua Chạm Online</span>
-            <span id="countdownBadge" class="px-4 py-1 rounded-full bg-pink-500 text-white font-bold text-lg">Sẵn sàng</span>
-        </div>
-
-        <div id="tracks" class="glass rounded-3xl p-4 space-y-3"></div>
-
-        <button id="myTapBtn" disabled
-                class="tap-btn w-full h-44 rounded-3xl bg-gradient-to-b from-pink-400 to-purple-500 border-4 border-white text-white shadow-xl flex flex-col items-center justify-center gap-2 disabled:opacity-50">
-            <span class="text-5xl">👆</span>
-            <span class="text-2xl font-bold">CHẠM LIÊN TỤC!</span>
-            <span id="myScoreLabel" class="text-sm bg-white/25 px-3 py-0.5 rounded-full">0 / 25</span>
-        </button>
-
-        <div id="resultBox" class="hidden glass rounded-3xl p-5 text-center space-y-3">
-            <div id="winnerText" class="text-2xl font-bold text-purple-800"></div>
-            <button id="replayBtn" onclick="hostStartGame()" class="hidden px-6 py-2.5 rounded-2xl font-bold text-white bg-pink-500 shadow">
-                Chơi lại 🔄
+            <button id="btnP2" class="pull-btn h-36 sm:h-44 rounded-3xl bg-gradient-to-b from-sky-400 to-blue-500 border-4 border-white text-white shadow-lg flex flex-col items-center justify-center gap-1">
+                <span class="text-4xl">🫐</span>
+                <span class="text-xl font-bold">KÉO PHẢI</span>
+                <span class="text-xs bg-white/25 px-3 py-0.5 rounded-full">Phím L</span>
             </button>
         </div>
+
+        <div id="winnerBanner" class="hidden text-center py-3 px-4 rounded-2xl bg-white/90 border border-white font-bold text-xl text-purple-900"></div>
     </div>
 
     <script>
-        const TARGET = 25;
-        const AVATARS = ['🐰', '🐻', '🐱'];
-        const COLORS = ['bg-pink-400', 'bg-sky-400', 'bg-amber-400'];
+        const STEP = 4; // % mỗi lần kéo
+        const WIN_LEFT = 8;
+        const WIN_RIGHT = 92;
 
-        let peer = null;
-        let isHost = false;
-        let myId = null;
-        let hostConn = null;
-        let clientConns = []; // { peerId, conn }
-        let players = []; // { id, name, score, avatar }
-        let gameActive = false;
+        let pos = 50;
+        let ended = false;
+        let audioCtx = null;
 
-        function setStatus(msg) {
-            document.getElementById('statusMsg').textContent = msg;
+        function beep(freq) {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.07);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.07);
         }
 
-        function randomCode() {
-            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-            return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+        function pull(dir) { // -1: trái (P1), +1: phải (P2)
+            if (ended) return;
+            pos = Math.max(WIN_LEFT, Math.min(WIN_RIGHT, pos + dir * STEP));
+            document.getElementById('marker').style.left = pos + '%';
+            beep(dir < 0 ? 540 : 660);
+
+            const status = document.getElementById('statusLabel');
+            if (pos < 44) status.textContent = '🍓 Người 1 đang chiếm ưu thế!';
+            else if (pos > 56) status.textContent = '🫐 Người 2 đang chiếm ưu thế!';
+            else status.textContent = 'Cân tài cân sức!';
+
+            if (pos <= WIN_LEFT) finish('🍓 Người 1 thắng!');
+            if (pos >= WIN_RIGHT) finish('🫐 Người 2 thắng!');
         }
 
-        function getName() {
-            return (document.getElementById('nameInput').value || '').trim() || 'Người chơi';
+        function finish(text) {
+            ended = true;
+            beep(880);
+            const banner = document.getElementById('winnerBanner');
+            banner.textContent = '🏆 ' + text;
+            banner.classList.remove('hidden');
+            document.getElementById('statusLabel').textContent = 'Kết thúc ván!';
         }
 
-        function initPeer(customId = null) {
-            return new Promise((resolve, reject) => {
-                peer = customId ? new Peer(customId) : new Peer();
-                peer.on('open', (id) => { myId = id; resolve(id); });
-                peer.on('error', (err) => reject(err));
-            });
+        function resetGame() {
+            pos = 50;
+            ended = false;
+            document.getElementById('marker').style.left = '50%';
+            document.getElementById('statusLabel').textContent = 'Nhấn kéo để bắt đầu!';
+            document.getElementById('winnerBanner').classList.add('hidden');
         }
 
-        async function createRoom() {
-            try {
-                isHost = true;
-                const code = randomCode();
-                setStatus('Đang tạo phòng...');
-                await initPeer('RACE-' + code);
+        const btnP1 = document.getElementById('btnP1');
+        const btnP2 = document.getElementById('btnP2');
 
-                players = [{ id: myId, name: getName(), score: 0, avatar: AVATARS[0] }];
-                showRoomBox(code);
-                renderLobby();
-
-                peer.on('connection', (conn) => {
-                    if (players.length >= 3) {
-                        conn.on('open', () => conn.send({ type: 'full' }));
-                        return;
-                    }
-                    conn.on('open', () => {
-                        clientConns.push({ peerId: conn.peer, conn });
-                    });
-                    conn.on('data', (data) => handleHostData(conn.peer, data));
-                    conn.on('close', () => {
-                        clientConns = clientConns.filter(c => c.peerId !== conn.peer);
-                        players = players.filter(p => p.id !== conn.peer);
-                        broadcastState();
-                        renderLobby();
-                    });
-                });
-                setStatus('Đã tạo phòng! Gửi mã cho bạn bè nhé.');
-            } catch (e) {
-                setStatus('Không tạo được phòng, thử lại nhé.');
-            }
-        }
-
-        async function joinRoom() {
-            const code = document.getElementById('codeInput').value.trim().toUpperCase();
-            if (code.length !== 4) return setStatus('Nhập mã phòng 4 ký tự.');
-
-            try {
-                isHost = false;
-                setStatus('Đang kết nối...');
-                await initPeer();
-
-                hostConn = peer.connect('RACE-' + code);
-                hostConn.on('open', () => {
-                    showRoomBox(code);
-                    document.getElementById('waitText').classList.remove('hidden');
-                    hostConn.send({ type: 'join', name: getName() });
-                    setStatus('Đã vào phòng!');
-                });
-                hostConn.on('data', handleClientData);
-                hostConn.on('error', () => setStatus('Lỗi kết nối phòng.'));
-            } catch (e) {
-                setStatus('Không tìm thấy phòng.');
-            }
-        }
-
-        function showRoomBox(code) {
-            document.getElementById('roomBox').classList.remove('hidden');
-            document.getElementById('roomCodeDisplay').textContent = code;
-        }
-
-        function handleHostData(peerId, data) {
-            if (data.type === 'join') {
-                const avatar = AVATARS[players.length] || '🦊';
-                players.push({ id: peerId, name: data.name || 'Bạn', score: 0, avatar });
-                broadcastState();
-                renderLobby();
-            } else if (data.type === 'tap' && gameActive) {
-                const p = players.find(x => x.id === peerId);
-                if (p && p.score < TARGET) {
-                    p.score++;
-                    broadcastState();
-                    checkFinish();
-                }
-            }
-        }
-
-        function handleClientData(data) {
-            if (data.type === 'full') {
-                setStatus('Phòng đã đủ 3 người!');
-                return;
-            }
-            if (data.type === 'state') {
-                players = data.players;
-                renderLobby();
-                renderTracks();
-                updateMyScoreLabel();
-            } else if (data.type === 'countdown') {
-                openGameScreen();
-                document.getElementById('resultBox').classList.add('hidden');
-                document.getElementById('myTapBtn').disabled = true;
-                document.getElementById('countdownBadge').textContent = data.value > 0 ? data.value : 'ĐUA! 🚀';
-            } else if (data.type === 'start') {
-                gameActive = true;
-                document.getElementById('myTapBtn').disabled = false;
-            } else if (data.type === 'finish') {
-                gameActive = false;
-                document.getElementById('myTapBtn').disabled = true;
-                showWinner(data.winnerName);
-            }
-        }
-
-        function broadcast(msg) {
-            clientConns.forEach(({ conn }) => {
-                if (conn.open) conn.send(msg);
-            });
-            handleClientData(msg);
-        }
-
-        function broadcastState() {
-            broadcast({ type: 'state', players });
-        }
-
-        function renderLobby() {
-            const list = document.getElementById('playerList');
-            list.innerHTML = players.map((p, i) => `<div>${p.avatar} <b>${p.name}</b> ${i === 0 ? '(Chủ phòng)' : ''}</div>`).join('');
-
-            const startBtn = document.getElementById('startHostBtn');
-            const waitText = document.getElementById('waitText');
-            if (isHost) {
-                waitText.classList.add('hidden');
-                startBtn.classList.toggle('hidden', players.length < 2);
-            }
-        }
-
-        function hostStartGame() {
-            if (!isHost) return;
-            players.forEach(p => p.score = 0);
-            broadcastState();
-
-            let count = 3;
-            const tick = () => {
-                broadcast({ type: 'countdown', value: count });
-                if (count > 0) {
-                    count--;
-                    setTimeout(tick, 700);
-                } else {
-                    broadcast({ type: 'start' });
-                }
-            };
-            tick();
-        }
-
-        function openGameScreen() {
-            document.getElementById('lobbyScreen').classList.add('hidden');
-            document.getElementById('gameScreen').classList.remove('hidden');
-            renderTracks();
-        }
-
-        function renderTracks() {
-            const container = document.getElementById('tracks');
-            container.innerHTML = players.map((p, i) => {
-                const pct = Math.min(100, (p.score / TARGET) * 100);
-                const left = 2 + (pct / 100) * 82;
-                return `
-                    <div class="relative h-14 rounded-full bg-white/80 border-2 border-white overflow-hidden flex items-center px-3">
-                        <div class="absolute left-0 top-0 bottom-0 ${COLORS[i % 3]} opacity-30 transition-all duration-150" style="width:${pct}%"></div>
-                        <div class="racer absolute text-3xl z-10" style="left:${left}%">${p.avatar}</div>
-                        <div class="ml-auto flex items-center gap-2 z-10 text-xs sm:text-sm font-bold text-purple-900">
-                            <span>${p.name}</span>
-                            <span class="bg-white px-2 py-0.5 rounded-full">${p.score}/${TARGET}</span>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function updateMyScoreLabel() {
-            const me = players.find(p => p.id === myId);
-            if (me) document.getElementById('myScoreLabel').textContent = `${me.score} / ${TARGET}`;
-        }
-
-        function checkFinish() {
-            const winner = players.find(p => p.score >= TARGET);
-            if (winner) {
-                gameActive = false;
-                broadcast({ type: 'finish', winnerName: winner.name });
-            }
-        }
-
-        function showWinner(name) {
-            const box = document.getElementById('resultBox');
-            box.classList.remove('hidden');
-            document.getElementById('winnerText').textContent = `🏆 ${name} chiến thắng!`;
-            if (isHost) document.getElementById('replayBtn').classList.remove('hidden');
-        }
-
-        const tapBtn = document.getElementById('myTapBtn');
-        tapBtn.addEventListener('pointerdown', (e) => {
+        btnP1.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            if (!gameActive) return;
-            tapBtn.classList.add('pressed');
-            setTimeout(() => tapBtn.classList.remove('pressed'), 80);
+            btnP1.classList.add('pressed');
+            setTimeout(() => btnP1.classList.remove('pressed'), 70);
+            pull(-1);
+        });
 
-            if (isHost) {
-                const me = players.find(p => p.id === myId);
-                if (me && me.score < TARGET) {
-                    me.score++;
-                    broadcastState();
-                    checkFinish();
-                }
-            } else if (hostConn && hostConn.open) {
-                hostConn.send({ type: 'tap' });
-            }
+        btnP2.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            btnP2.classList.add('pressed');
+            setTimeout(() => btnP2.classList.remove('pressed'), 70);
+            pull(1);
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.repeat) return;
+            if (e.code === 'KeyA') pull(-1);
+            if (e.code === 'KeyL') pull(1);
         });
     </script>
 </body>
